@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Management System</title>
+    <style>
+        body { font-family: Arial; text-align: center; margin: 40px; }
+        table { border-collapse: collapse; width: 95%; margin: auto; }
+        th, td { border: 1px solid black; padding: 8px; }
+        th { background-color: #f2f2f2; }
+        input { margin: 5px; padding: 6px; }
+        button { padding: 6px 12px; margin: 3px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<h2>Employee Management System</h2>
+
+<h3>Add / Update Employee</h3>
+
+<input type="hidden" id="empid">
+<input type="text" id="name" placeholder="Name">
+<input type="number" id="age" placeholder="Age">
+<input type="email" id="email" placeholder="Email">
+<input type="text" id="degination" placeholder="Designation">
+<input type="number" id="salary" placeholder="Salary">
+
+<button onclick="saveEmployee()">Save</button>
+<button onclick="loadEmployees()">Load Employees</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Email</th>
+            <th>Designation</th>
+            <th>Salary</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="employeeTable"></tbody>
+</table>
+
+<script>
+
+const baseUrl = "/Employe";
+
+// Load Employees
+function loadEmployees() {
+    fetch(baseUrl)
+    .then(res => res.json())
+    .then(data => {
+        let table = document.getElementById("employeeTable");
+        table.innerHTML = "";
+
+        data.forEach(emp => {
+            table.innerHTML += `
+                <tr>
+                    <td>${emp.empid}</td>
+                    <td>${emp.name}</td>
+                    <td>${emp.age}</td>
+                    <td>${emp.email}</td>
+                    <td>${emp.degination}</td>
+                    <td>${emp.salary}</td>
+                    <td>
+                        <button onclick='editEmployee(${JSON.stringify(emp)})'>Edit</button>
+                        <button onclick="deleteEmployee(${emp.empid})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    });
+}
+
+// Save (Add or Update)
+function saveEmployee() {
+
+    let id = document.getElementById("empid").value;
+
+    let emp = {
+        name: document.getElementById("name").value,
+        age: document.getElementById("age").value,
+        email: document.getElementById("email").value,
+        degination: document.getElementById("degination").value,
+        salary: document.getElementById("salary").value
+    };
+
+    // Update
+    if (id) {
+        fetch(baseUrl + "/" + id, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(emp)
+        })
+        .then(() => {
+            alert("Employee Updated");
+            clearForm();
+            loadEmployees();
+        });
+    }
+    // Add
+    else {
+        fetch(baseUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(emp)
+        })
+        .then(() => {
+            alert("Employee Added");
+            clearForm();
+            loadEmployees();
+        });
+    }
+}
+
+// Edit Employee (Fill form)
+function editEmployee(emp) {
+    document.getElementById("empid").value = emp.empid;
+    document.getElementById("name").value = emp.name;
+    document.getElementById("age").value = emp.age;
+    document.getElementById("email").value = emp.email;
+    document.getElementById("degination").value = emp.degination;
+    document.getElementById("salary").value = emp.salary;
+}
+
+// Delete
+function deleteEmployee(id) {
+    fetch(baseUrl + "/" + id, { method: "DELETE" })
+    .then(() => {
+        alert("Employee Deleted");
+        loadEmployees();
+    });
+}
+
+// Clear Form
+function clearForm() {
+    document.getElementById("empid").value = "";
+    document.getElementById("name").value = "";
+    document.getElementById("age").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("degination").value = "";
+    document.getElementById("salary").value = "";
+}
+
+</script>
+
+</body>
+</html>
